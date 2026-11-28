@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="rw">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>e-duka — Injira cyangwa Iyandikishe</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Splash Screen: Background & colorlogotext.svg kuri Mobile na PC -->
+  <div id="brand-splash" class="brand-splash" aria-hidden="true">
+    <img src="colorlogotext.svg" alt="e-duka" class="brand-splash-logo" />
+    <span class="brand-splash-tagline">Umujyanama w'iduka ryawe</span>
+  </div>
+
+  <div class="auth-wrapper">
+    <!-- Left Brand Panel (PC) -->
+    <aside class="brand-panel" aria-label="Amakuru ya e-duka">
+      <div id="brand-content" class="brand-content">
+        <img src="colorlogotext.svg" alt="e-duka" class="brand-logo-img" />
+        <h1>Cunga iduka ryawe, stock, n'amadeni mu buryo bworoshye.</h1>
+        <p>
+          Porogaramu y'abacuruzi bato mu Rwanda igufasha kubarura ibyinjiye,
+          ibisohotse, inyungu y'umunsi, no kwibutsa abafite amadeni.
+        </p>
+        <ul class="feature-list">
+          <li><span class="feature-badge">✓</span> POS yihuta kuri Telefone na PC</li>
+          <li><span class="feature-badge">✓</span> Kubarura Stock, Kurangura n'Ibyasohotse</li>
+          <li><span class="feature-badge">✓</span> Gukurikirana Amadeni n'Inyibutsa zoroheje</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Right Form Panel -->
+    <main class="form-panel">
+      <section id="auth-card" class="auth-card" aria-label="Kwiyandikisha no Kwinjira">
+        <header class="mobile-header">
+          <img src="logotext.svg" alt="e-duka" class="mobile-logo-img" />
+          <p>Umujyanama w'iduka ryawe</p>
+        </header>
+
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="tab-btn active" id="tab-login" role="tab" aria-selected="true">
+            Injira (Login)
+          </button>
+          <button type="button" class="tab-btn" id="tab-signup" role="tab" aria-selected="false">
+            Iyandikishe (Sign Up)
+          </button>
+        </div>
+
+        <div id="auth-message" class="auth-message hidden" role="alert"></div>
+
+        <!-- LOGIN FORM: Email + Password (nta OTP) -->
+        <form id="login-form" class="auth-form">
+          <div class="form-group">
+            <label for="login-email">Email yawe</label>
+            <input type="email" id="login-email" placeholder="Urugero: eduka.rw@gmail.com" autocomplete="email" required />
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Password yawe</label>
+            <input type="password" id="login-password" placeholder="Andika password yawe" autocomplete="current-password" required />
+          </div>
+
+          <button type="submit" id="login-submit-btn" class="btn-primary">Injira</button>
+        </form>
+
+        <!-- SIGNUP FORM: Amakuru y'iduka + Email + Password + Kwemeza Email -->
+        <form id="signup-form" class="auth-form hidden">
+          <div class="form-group">
+            <label for="shop-name">Izina ry'Iduka ryawe</label>
+            <input type="text" id="shop-name" placeholder="Urugero: Boutique Amahoro" required />
+          </div>
+
+          <div class="form-group">
+            <label for="owner-name">Amazina yawe</label>
+            <input type="text" id="owner-name" placeholder="Urugero: Jean Claude" required />
+          </div>
+
+          <div class="form-group">
+            <label for="signup-phone">Nimero ya Telefone</label>
+            <input type="tel" id="signup-phone" placeholder="Urugero: 0788123456" required />
+          </div>
+
+          <div class="form-group">
+            <label for="signup-email">Email izakira link yo kwemeza</label>
+            <input type="email" id="signup-email" placeholder="Urugero: eduka.rw@gmail.com" autocomplete="email" required />
+          </div>
+
+          <div class="form-group">
+            <label for="signup-password">Password nshya</label>
+            <input type="password" id="signup-password" placeholder="Hanga password (nibura inyuguti 6)" minlength="6" autocomplete="new-password" required />
+          </div>
+
+          <button type="submit" id="signup-submit-btn" class="btn-primary">Iyandikishe &amp; Wohereze Link</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="auth.js"></script>
+</body>
+</html>

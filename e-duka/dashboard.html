@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="rw">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>e-duka — Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+
+  <div class="app-shell">
+    <!-- Left Sidebar / Drawer -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-brand-wrap">
+          <img src="colorlogotext.svg" alt="e-duka" class="sidebar-logo" />
+          <div class="brand-sub" id="shop-owner-label">Umucuruzi</div>
+        </div>
+        <button type="button" id="drawer-close-btn" class="drawer-close-btn" aria-label="Funga menu">×</button>
+      </div>
+
+      <nav class="nav-list">
+        <button type="button" class="nav-item active" data-tab="overview">Incamake</button>
+        <button type="button" class="nav-item" data-tab="pos">Kugurisha (POS)</button>
+        <button type="button" class="nav-item" data-tab="stock">Stock &amp; Ibicuruzwa</button>
+        <button type="button" class="nav-item" data-tab="debts">Amadeni</button>
+        <button type="button" class="nav-item" data-tab="expenses">Ibyasohotse</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" id="open-reminders-btn" class="btn-secondary full-width">
+          Inyibutsa z'Umunsi (<span id="reminder-count">0</span>)
+        </button>
+        <button type="button" id="refresh-btn" class="btn-ghost full-width">Vugurura amakuru</button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="menu-toggle-btn" class="lines-menu-btn" aria-label="Fungura menu">
+            <span class="lines-stack" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </span>
+          </button>
+          <img src="colorlogotext.svg" alt="e-duka" class="topbar-logo" />
+          <div class="shop-meta">
+            <h2 id="page-title">Incamake y'Iduka</h2>
+            <p id="active-shop-badge">Iduka: e-duka</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span id="today-label" class="date-pill"></span>
+        </div>
+      </header>
+
+      <main class="content-container">
+        <!-- 1. TAB: OVERVIEW -->
+        <section id="tab-overview" class="tab-panel active">
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <span class="kpi-label">Ibyagurishijwe Uyu Munsi</span>
+              <strong id="kpi-today-sales" class="kpi-value">0 RWF</strong>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Inyungu Y'Uyu Munsi (Net)</span>
+              <strong id="kpi-today-profit" class="kpi-value profit">0 RWF</strong>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Amadeni Abakiriya Bafitiye Iduka</span>
+              <strong id="kpi-customer-debts" class="kpi-value debt">0 RWF</strong>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Amadeni Iduka Rifitiye Abaturanguzi</span>
+              <strong id="kpi-supplier-debts" class="kpi-value debt">0 RWF</strong>
+            </article>
+          </div>
+
+          <div class="split-grid">
+            <!-- Quick POS -->
+            <div class="card">
+              <h2>Kugurisha Byihuse (Quick POS)</h2>
+              <form id="quick-pos-form" class="stack-form">
+                <div class="form-group">
+                  <label for="pos-product">Igicuruzwa</label>
+                  <select id="pos-product" required></select>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="pos-qty">Umubare</label>
+                    <input type="number" id="pos-qty" min="1" value="1" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="pos-payment-type">Uburyo bwo kwishyura</label>
+                    <select id="pos-payment-type">
+                      <option value="cash">Cash / MoMo</option>
+                      <option value="credit">Ideni</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div id="pos-credit-fields" class="credit-box hidden">
+                  <div class="form-group">
+                    <label for="pos-customer">Izina ry'umukiriya</label>
+                    <input type="text" id="pos-customer" placeholder="Urugero: Mukamana Alice" />
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="pos-whatsapp">Nimero ya WhatsApp</label>
+                      <input type="tel" id="pos-whatsapp" placeholder="Urugero: 0788123456" />
+                    </div>
+                    <div class="form-group">
+                      <label for="pos-due-date">Itariki yo kwishyura</label>
+                      <input type="date" id="pos-due-date" />
+                    </div>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn-primary full-width">Bika Igurisha</button>
+              </form>
+            </div>
+
+            <!-- Stock -->
+            <div class="card">
+              <h2>Ibicuruzwa Biri Muri Stock</h2>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Igicuruzwa</th>
+                      <th>Igiciro</th>
+                      <th>Stock</th>
+                    </tr>
+                  </thead>
+                  <tbody id="overview-stock-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Ibyagurishijwe Vuba</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Igicuruzwa</th>
+                    <th>Umubare</th>
+                    <th>Ubwoko</th>
+                    <th>Umukiriya</th>
+                    <th>Igiteranyo</th>
+                    <th>Itariki</th>
+                  </tr>
+                </thead>
+                <tbody id="overview-sales-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. TAB: POS -->
+        <section id="tab-pos" class="tab-panel">
+          <div class="card">
+            <h2>Kwandika Igurisha Rishya</h2>
+            <form id="pos-tab-form" class="stack-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="pos-tab-product">Igicuruzwa</label>
+                  <select id="pos-tab-product" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="pos-tab-qty">Umubare</label>
+                  <input type="number" id="pos-tab-qty" min="1" value="1" required />
+                </div>
+                <div class="form-group">
+                  <label for="pos-tab-payment-type">Uburyo bwo kwishyura</label>
+                  <select id="pos-tab-payment-type">
+                    <option value="cash">Cash / MoMo</option>
+                    <option value="credit">Ideni</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="pos-tab-credit-fields" class="credit-box hidden">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="pos-tab-customer">Izina ry'umukiriya</label>
+                    <input type="text" id="pos-tab-customer" placeholder="Urugero: Uwimana Jean" />
+                  </div>
+                  <div class="form-group">
+                    <label for="pos-tab-whatsapp">Nimero ya WhatsApp</label>
+                    <input type="tel" id="pos-tab-whatsapp" placeholder="Urugero: 0788123456" />
+                  </div>
+                  <div class="form-group">
+                    <label for="pos-tab-due-date">Itariki yo kwishyura</label>
+                    <input type="date" id="pos-tab-due-date" />
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" class="btn-primary">Emeza Igurisha</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Urutonde rw'Ibyagurishijwe Byose</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Igicuruzwa</th>
+                    <th>Umubare</th>
+                    <th>Igiciro cy'ikimwe</th>
+                    <th>Igiteranyo</th>
+                    <th>Uburyo</th>
+                    <th>Umukiriya</th>
+                    <th>Itariki</th>
+                  </tr>
+                </thead>
+                <tbody id="all-sales-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. TAB: STOCK -->
+        <section id="tab-stock" class="tab-panel">
+          <div class="card">
+            <h2>Ongeraho Igicuruzwa Muri Stock</h2>
+            <form id="product-form" class="stack-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="product-name">Izina ry'igicuruzwa</label>
+                  <input type="text" id="product-name" placeholder="Urugero: Umuceri 25kg" required />
+                </div>
+                <div class="form-group">
+                  <label for="product-buying-price">Igiciro kiranguwe (RWF)</label>
+                  <input type="number" id="product-buying-price" min="0" step="any" required />
+                </div>
+                <div class="form-group">
+                  <label for="product-selling-price">Igiciro kigurishwaho (RWF)</label>
+                  <input type="number" id="product-selling-price" min="0" step="any" required />
+                </div>
+                <div class="form-group">
+                  <label for="product-stock">Umubare muri stock</label>
+                  <input type="number" id="product-stock" min="0" value="1" required />
+                </div>
+              </div>
+              <button type="submit" class="btn-primary">Bika Igicuruzwa</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Ibicuruzwa Byose By'Iduka</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Izina</th>
+                    <th>Iranguwe</th>
+                    <th>Igurishwa</th>
+                    <th>Stock</th>
+                    <th>Agaciro ka Stock</th>
+                  </tr>
+                </thead>
+                <tbody id="stock-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. TAB: DEBTS -->
+        <section id="tab-debts" class="tab-panel">
+          <div class="split-grid">
+            <!-- Customer Credits -->
+            <div class="card">
+              <h2>Amadeni y'Abakiriya</h2>
+              <form id="customer-credit-form" class="stack-form">
+                <div class="form-group">
+                  <label for="cc-name">Izina ry'umukiriya</label>
+                  <input type="text" id="cc-name" required />
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="cc-whatsapp">Nimero ya WhatsApp</label>
+                    <input type="tel" id="cc-whatsapp" placeholder="0788..." />
+                  </div>
+                  <div class="form-group">
+                    <label for="cc-amount">Umubare w'ideni (RWF)</label>
+                    <input type="number" id="cc-amount" min="1" step="any" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="cc-due-date">Itariki yo kwishyura</label>
+                    <input type="date" id="cc-due-date" />
+                  </div>
+                </div>
+                <button type="submit" class="btn-primary">Bika Ideni ry'Umukiriya</button>
+              </form>
+
+              <div class="table-wrap mt-16">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Umukiriya</th>
+                      <th>WhatsApp</th>
+                      <th>Hasigaye</th>
+                      <th>Itariki</th>
+                      <th>Igikorwa</th>
+                    </tr>
+                  </thead>
+                  <tbody id="customer-credits-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Supplier Debts -->
+            <div class="card">
+              <h2>Amadeni y'Abaturanguzi</h2>
+              <form id="supplier-debt-form" class="stack-form">
+                <div class="form-group">
+                  <label for="sd-name">Izina ry'umuranguzi</label>
+                  <input type="text" id="sd-name" required />
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="sd-whatsapp">Nimero ya WhatsApp</label>
+                    <input type="tel" id="sd-whatsapp" placeholder="0788..." />
+                  </div>
+                  <div class="form-group">
+                    <label for="sd-amount">Umubare w'ideni (RWF)</label>
+                    <input type="number" id="sd-amount" min="1" step="any" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="sd-due-date">Itariki yo kwishyura</label>
+                    <input type="date" id="sd-due-date" />
+                  </div>
+                </div>
+                <button type="submit" class="btn-primary">Bika Ideni ry'Umuranguzi</button>
+              </form>
+
+              <div class="table-wrap mt-16">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Umuranguzi</th>
+                      <th>WhatsApp</th>
+                      <th>Hasigaye</th>
+                      <th>Itariki</th>
+                      <th>Igikorwa</th>
+                    </tr>
+                  </thead>
+                  <tbody id="supplier-debts-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. TAB: EXPENSES -->
+        <section id="tab-expenses" class="tab-panel">
+          <div class="card">
+            <h2>Andika Icyasohotse (Expense)</h2>
+            <form id="expense-form" class="stack-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="expense-title">Impamvu / Icyasohotse</label>
+                  <input type="text" id="expense-title" placeholder="Urugero: Ubwikorezi / Fagitire" required />
+                </div>
+                <div class="form-group">
+                  <label for="expense-amount">Amafaranga (RWF)</label>
+                  <input type="number" id="expense-amount" min="1" step="any" required />
+                </div>
+                <div class="form-group">
+                  <label for="expense-date">Itariki</label>
+                  <input type="date" id="expense-date" />
+                </div>
+              </div>
+              <button type="submit" class="btn-primary">Bika Icyasohotse</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Urutonde rw'Ibyasohotse</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Impamvu</th>
+                    <th>Amafaranga</th>
+                    <th>Itariki</th>
+                  </tr>
+                </thead>
+                <tbody id="expenses-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal y'Inyibutsa z'Umunsi -->
+  <div id="reminders-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="reminders-modal-title">
+    <div class="modal-backdrop" id="reminders-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="reminders-modal-title">Inyibutsa z'Amadeni y'Uyu Munsi</h2>
+        <button type="button" id="close-reminders-btn" class="close-btn" aria-label="Funga">×</button>
+      </div>
+      <div id="reminders-list" class="reminders-list"></div>
+    </div>
+  </div>
+
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>
