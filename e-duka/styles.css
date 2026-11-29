@@ -182,6 +182,12 @@ body {
   font-weight: 500;
 }
 
+.auth-message.info {
+  background: #EEF2FF;
+  color: var(--indigo-dark);
+  border: 1px solid #C7D2FE;
+}
+
 .auth-message.error {
   background: #FEF2F2;
   color: var(--danger);

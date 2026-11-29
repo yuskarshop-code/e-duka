@@ -1,8 +1,44 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { EDUKA_CONFIG } from "./config.js";
 
-const edukaConfig = EDUKA_CONFIG || {};
-const supabase = createClient(edukaConfig.supabaseUrl, edukaConfig.supabaseAnonKey);
+function revealAuthScreen() {
+  const splash = document.getElementById("brand-splash");
+  const authCard = document.getElementById("auth-card");
+  const brandContent = document.getElementById("brand-content");
+
+  if (authCard) {
+    authCard.classList.add("is-visible");
+  }
+  if (brandContent) {
+    brandContent.classList.add("is-visible");
+  }
+  if (splash) {
+    splash.classList.add("is-done");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  setTimeout(revealAuthScreen, 450);
+  setTimeout(revealAuthScreen, 1500);
+});
+
+window.addEventListener("load", () => {
+  setTimeout(revealAuthScreen, 300);
+});
+
+const edukaConfig = typeof EDUKA_CONFIG !== "undefined" && EDUKA_CONFIG ? EDUKA_CONFIG : {};
+const supabaseUrl = String(edukaConfig.supabaseUrl || "").trim();
+const supabaseAnonKey = String(edukaConfig.supabaseAnonKey || "").trim();
+
+let supabase = null;
+if (supabaseUrl && supabaseAnonKey && !supabaseAnonKey.includes("PASTE_YOUR")) {
+  try {
+    supabase = createClient(supabaseUrl, supabaseAnonKey);
+    window.edukaSupabase = supabase;
+  } catch (err) {
+    console.error("Supabase init error:", err);
+  }
+}
 
 const tabLogin = document.getElementById("tab-login");
 const tabSignup = document.getElementById("tab-signup");
@@ -84,6 +120,11 @@ if (loginForm) {
     e.preventDefault();
     hideMessage();
 
+    if (!supabase?.auth) {
+      showMessage("Supabase ntiraboneka. Reba config.js yawe.", "error");
+      return;
+    }
+
     const email = document.getElementById("login-email")?.value.trim() || "";
     const password = document.getElementById("login-password")?.value || "";
     const submitBtn = document.getElementById("login-submit-btn");
@@ -123,6 +164,11 @@ if (signupForm) {
   signupForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     hideMessage();
+
+    if (!supabase?.auth) {
+      showMessage("Supabase ntiraboneka. Reba config.js yawe.", "error");
+      return;
+    }
 
     const shopName = document.getElementById("shop-name")?.value.trim() || "";
     const ownerName = document.getElementById("owner-name")?.value.trim() || "";
@@ -180,6 +226,12 @@ if (signupForm) {
 }
 
 (async () => {
+  revealAuthScreen();
+  if (!supabase?.auth) {
+    showMessage("Reba config.js: Supabase URL cyangwa Anon Key ntibibonetse.", "error");
+    return;
+  }
+
   const { data } = await supabase.auth.getSession();
   if (data?.session) {
     if (data.session.user) {
